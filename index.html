@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="format-detection" content="telephone=no">
+<title>בדיקה: מעבר מטיקטוק לספארי</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&display=swap">
+<style>
+:root{--ink:#16181d;--mut:#5b6472;--line:#e5e7eb;--good:#1a7f37;--bad:#c0262d;--idle:#c4c9d0}
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff;color:var(--ink);font-family:Heebo,-apple-system,"Segoe UI",Arial,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:440px;margin:0 auto;padding:24px 16px 40px}
+h1{font-size:22px;line-height:1.3;font-weight:700;margin:0 0 6px}
+.sub{font-size:15px;line-height:1.55;color:var(--mut);margin:0 0 16px}
+.box{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 12px}
+.box svg{flex:none;width:24px;height:24px;margin-top:1px}
+.box.ok svg{color:var(--good)}
+.box.no svg{color:var(--bad)}
+.box b{display:block;font-size:17px;font-weight:700;line-height:1.35}
+.box span{display:block;font-size:14px;line-height:1.55;color:var(--mut);margin-top:3px}
+h2{font-size:16px;font-weight:700;margin:22px 0 4px}
+.list{border-top:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--idle)}
+.dot.left{background:var(--good)}
+.dot.stayed{background:var(--bad)}
+.txt{flex:1;min-width:0}
+.name{font-size:16px;font-weight:500;line-height:1.35}
+.note{font-size:13px;line-height:1.45;color:var(--mut)}
+.res{font-size:14px;line-height:1.45;margin-top:3px}
+.try{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:84px;padding:0 16px;border:1px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);font-size:15px;font-weight:500;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.try:active{background:var(--ink);color:#fff}
+.sum{font-size:15px;line-height:1.6}
+.reset{display:block;background:none;border:0;padding:10px 0;font:inherit;font-size:14px;color:var(--mut);text-decoration:underline;cursor:pointer}
+.ua{margin:18px 0 0;font-size:12px;line-height:1.5;color:var(--mut);direction:ltr;text-align:left;word-break:break-all}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>בדיקה: מעבר מטיקטוק לספארי</h1>
+<p class="sub" id="sub"></p>
+<div id="top"></div>
+<section id="testsec">
+<h2>מה בודקים</h2>
+<div class="list" id="tests"></div>
+<div class="box" id="sumbox" hidden><div class="sum" id="sum"></div></div>
+<button class="reset" id="reset" type="button" hidden>לאפס את התוצאות</button>
+</section>
+<p class="ua" id="ua"></p>
+</main>
+<script>
+(function () {
+  'use strict';
+
+  function parseQuery(s) {
+    var o = {};
+    s.replace(/^\?/, '').split('&').forEach(function (kv) {
+      if (!kv) return;
+      var i = kv.indexOf('=');
+      var k = decodeURIComponent(i < 0 ? kv : kv.slice(0, i));
+      o[k] = i < 0 ? '' : decodeURIComponent(kv.slice(i + 1).replace(/\+/g, ' '));
+    });
+    return o;
+  }
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  // Where is this page open?
+  var ua = navigator.userAgent || '';
+  var qs = parseQuery(location.search);
+  var isIOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  var isAndroid = /Android/.test(ua);
+  var inTikTok = /musical_ly|Bytedance|ByteLocale|TikTok|trill_|aweme/i.test(ua);
+  var inMeta = /FBAN|FBAV|FB_IAB|Instagram/.test(ua);
+  var where = inTikTok ? 'tiktok'
+    : inMeta ? 'meta'
+    : (isIOS && /CriOS/.test(ua)) ? 'chrome'
+    : (isIOS && /Version\/[\d.]+.*Safari\//.test(ua) && !/FxiOS|EdgiOS|OPiOS/.test(ua)) ? 'safari'
+    : (isAndroid && /; wv\)/.test(ua)) ? 'webview'
+    : (isAndroid && /Chrome\/|SamsungBrowser/.test(ua)) ? 'browser'
+    : 'other';
+  var realBrowser = where === 'safari' || where === 'chrome' || where === 'browser';
+  var iosVer = ua.match(/OS (\d+)_(\d+)/);
+  var andVer = ua.match(/Android ([\d.]+)/);
+  var device = isIOS ? 'אייפון' + (iosVer ? ', iOS ' + iosVer[1] + '.' + iosVer[2] : '')
+    : isAndroid ? 'אנדרואיד' + (andVer ? ' ' + andVer[1] : '')
+    : 'מחשב';
+
+  // Where each test tries to send the visitor (same page, with a fake ad click id)
+  var base = location.origin + location.pathname;
+  var hostPath = location.host + location.pathname;
+  function query(id) { return 'via=' + id + '&utm_source=tiktok&utm_medium=paid&ttclid=TEST123'; }
+  var TARGET = {
+    safari: function (id) { return 'x-safari-' + base + '?' + query(id); },
+    chromeios: function (id) { return 'googlechromes://' + hostPath + '?' + query(id); },
+    intentchrome: function (id) { return 'intent://' + hostPath + '?' + query(id) + '#Intent;scheme=https;package=com.android.chrome;end'; },
+    intentany: function (id) { return 'intent://' + hostPath + '?' + query(id) + '#Intent;scheme=https;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end'; },
+    blank: function (id) { return base + '?' + query(id); }
+  };
+  var IOS = [
+    { id: 'safari-tap', kind: 'safari', name: 'ספארי, בלחיצה', note: 'כמו כפתור גלוי בדף' },
+    { id: 'safari-auto', kind: 'safari', auto: true, name: 'ספארי, אוטומטי', note: 'הדף נטען מחדש וקופץ לבד, בלי לחיצה' },
+    { id: 'chrome-tap', kind: 'chromeios', name: 'כרום, בלחיצה', note: 'רק אם כרום מותקן באייפון' },
+    { id: 'blank-tap', kind: 'blank', blank: true, name: 'קישור רגיל בחלון חדש', note: 'בלי טריק, רק לראות מה טיקטוק עושה' }
+  ];
+  var ANDROID = [
+    { id: 'intent-tap', kind: 'intentchrome', name: 'כרום, בלחיצה', note: 'כמו כפתור גלוי בדף' },
+    { id: 'intent-auto', kind: 'intentchrome', auto: true, name: 'כרום, אוטומטי', note: 'הדף נטען מחדש וקופץ לבד, בלי לחיצה' },
+    { id: 'any-tap', kind: 'intentany', name: 'הדפדפן הרגיל, בלחיצה', note: 'בלי לבחור כרום' },
+    { id: 'blank-tap', kind: 'blank', blank: true, name: 'קישור רגיל בחלון חדש', note: 'בלי טריק, רק לראות מה טיקטוק עושה' }
+  ];
+  var ALL = IOS.concat(ANDROID);
+  var tests = isIOS ? IOS : isAndroid ? ANDROID : IOS.concat(ANDROID.slice(0, 3));
+  function find(id) {
+    for (var i = 0; i < ALL.length; i++) if (ALL[i].id === id) return ALL[i];
+    return null;
+  }
+
+  // Results survive reloads (the automatic test reloads the page)
+  var KEY = 'tt-escape-test-v1';
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; }
+  }
+  var state = load();
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* private mode */ }
+  }
+  for (var k in state) { // a test left half-way (the page was closed) can be run again
+    if (state.hasOwnProperty(k) && state[k] === 'pending' && k !== qs.auto) delete state[k];
+  }
+  save();
+  var LABEL = {
+    pending: 'בודק...',
+    left: 'עבר: טיקטוק נתנה לצאת',
+    stayed: 'לא עבר: נשארנו בטיקטוק',
+    asked: 'הופיע חלון. מה היה כתוב בו?',
+    nav: 'נפתח בתוך טיקטוק עצמה'
+  };
+  var SHORT = { left: 'עבר', stayed: 'לא עבר', asked: 'הופיע חלון', nav: 'נפתח בתוך טיקטוק' };
+
+  var SVG_OPEN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
+  var ICON = {
+    phone: SVG_OPEN + '<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>',
+    ok: SVG_OPEN + '<circle cx="12" cy="12" r="9.25"/><path d="M8 12.4l2.7 2.7L16 9.8"/></svg>',
+    no: SVG_OPEN + '<circle cx="12" cy="12" r="9.25"/><path d="M9.2 9.2l5.6 5.6M14.8 9.2l-5.6 5.6"/></svg>',
+    info: SVG_OPEN + '<circle cx="12" cy="12" r="9.25"/><path d="M12 11v5.5M12 7.75v.01"/></svg>'
+  };
+  function box(cls, icon, title, text) {
+    return '<div class="box ' + cls + '">' + ICON[icon] + '<div><b>' + title + '</b><span>' + text + '</span></div></div>';
+  }
+
+  var OPEN = {
+    tiktok: 'פתוח בתוך הדפדפן של טיקטוק',
+    safari: 'פתוח בספארי',
+    chrome: 'פתוח בכרום',
+    browser: 'פתוח בדפדפן הרגיל',
+    meta: 'פתוח בתוך הדפדפן של אינסטגרם או פייסבוק',
+    webview: 'פתוח בתוך דפדפן של אפליקציה',
+    other: 'פתוח בדפדפן אחר'
+  };
+  var ARRIVE = { safari: 'הגעת לספארי', chrome: 'הגעת לכרום', browser: 'הגעת לדפדפן הרגיל' };
+  var STAY = { tiktok: 'נשארת בתוך טיקטוק', meta: 'נשארת בתוך אינסטגרם או פייסבוק', webview: 'נשארת בתוך האפליקציה', other: 'לא הגעת לספארי' };
+
+  var top = '', sub = '';
+  if (qs.via) {
+    var vt = find(qs.via);
+    var vname = vt ? vt.name : qs.via;
+    var paramsOk = qs.ttclid === 'TEST123' && qs.utm_source === 'tiktok';
+    if (realBrowser) {
+      top = box('ok', 'ok', ARRIVE[where], 'דרך: ' + vname + '. ' +
+        (paramsOk ? 'הפרמטרים של המודעה הגיעו איתך (ttclid ו-utm).' : 'הפרמטרים של המודעה לא הגיעו.'));
+      sub = 'אפשר לחזור לטיקטוק ולבדוק את השורה הבאה.';
+    } else {
+      top = box('no', 'no', STAY[where], 'דרך: ' + vname + '. הקישור נפתח בלי לצאת מהאפליקציה.');
+      sub = 'סוגרים את החלון הזה, חוזרים לדף הבדיקה ולוחצים על השורה הבאה.';
+    }
+  } else if (where === 'tiktok') {
+    top = box('', 'phone', OPEN.tiktok, device + '. זה המצב הנכון לבדיקה.');
+    sub = 'לוחצים "לבדוק" בשורה אחת. אם נפתח ספארי, חוזרים לטיקטוק ולוחצים על השורה הבאה. התוצאה נכתבת בכל שורה.';
+  } else {
+    top = box('', 'info', OPEN[where], device + '.');
+    sub = "את הבדיקה עושים מתוך טיקטוק: שולחים את הקישור בהודעה בטיקטוק, ולוחצים עליו בתוך הצ'אט.";
+  }
+  document.getElementById('top').innerHTML = top;
+  document.getElementById('sub').textContent = sub;
+  document.getElementById('testsec').hidden = !!(qs.via && realBrowser);
+  document.getElementById('ua').textContent = 'UA: ' + ua;
+
+  var testsEl = document.getElementById('tests');
+  function render() {
+    var h = '';
+    for (var i = 0; i < tests.length; i++) {
+      var t = tests[i];
+      var s = state[t.id] || '';
+      var href = t.auto ? base + '?auto=' + t.id : TARGET[t.kind](t.id);
+      h += '<div class="row"><i class="dot ' + (s || 'none') + '"></i>' +
+        '<div class="txt"><div class="name">' + t.name + '</div><div class="note">' + t.note + '</div>' +
+        '<div class="res">' + (LABEL[s] || 'עוד לא נבדק') + '</div></div>' +
+        '<a class="try" data-id="' + t.id + '"' + (t.auto ? ' data-auto="1"' : '') +
+        (t.blank ? ' target="_blank" rel="noopener"' : '') + ' href="' + esc(href) + '">לבדוק</a></div>';
+    }
+    testsEl.innerHTML = h;
+    var done = [];
+    for (var j = 0; j < tests.length; j++) {
+      var st = state[tests[j].id];
+      if (SHORT[st]) done.push(tests[j].name + ': ' + SHORT[st]);
+    }
+    document.getElementById('sumbox').hidden = !done.length;
+    document.getElementById('reset').hidden = !done.length;
+    document.getElementById('sum').innerHTML = done.length
+      ? '<b>מה יצא עד עכשיו</b>' + done.join('<br>') + '<br>שולחים לי צילום מסך של המסך הזה.'
+      : '';
+  }
+
+  // Did the app let us out? Left = the page went to the background (or its timers froze).
+  // Only one test is watched at a time, so a later jump never marks an earlier test.
+  var current = null;
+  function watch(id) {
+    if (current) current.stop(true);
+    var t0 = Date.now(), left = false, nav = false, blurred = false, timers = [];
+    function verdict() { return left ? 'left' : nav ? 'nav' : blurred ? 'asked' : 'stayed'; }
+    function onVis() {
+      if (document.visibilityState === 'hidden' && !nav) { left = true; state[id] = 'left'; save(); }
+    }
+    function onHide() {
+      if (!left) { nav = true; state[id] = 'nav'; save(); }
+    }
+    function onBlur() { blurred = true; }
+    var me = {
+      stop: function (preempted) {
+        document.removeEventListener('visibilitychange', onVis);
+        window.removeEventListener('pagehide', onHide);
+        window.removeEventListener('blur', onBlur);
+        for (var i = 0; i < timers.length; i++) clearTimeout(timers[i]);
+        if (preempted && state[id] === 'pending') { state[id] = verdict(); save(); }
+        if (current === me) current = null;
+      }
+    };
+    current = me;
+    state[id] = 'pending';
+    save();
+    document.addEventListener('visibilitychange', onVis);
+    window.addEventListener('pagehide', onHide);
+    window.addEventListener('blur', onBlur);
+    timers.push(setTimeout(render, 30)); // let the tap's own navigation start before the list is redrawn
+    timers.push(setTimeout(function () {
+      if (!nav && Date.now() - t0 > 4500) left = true;
+      state[id] = verdict();
+      save();
+      render();
+      if (state[id] !== 'asked') me.stop(); // only a prompt still on screen may turn into a jump later
+    }, 2500));
+    timers.push(setTimeout(function () { me.stop(); }, 12000));
+  }
+
+  testsEl.addEventListener('click', function (e) {
+    var a = e.target;
+    while (a && a !== testsEl && !(a.tagName === 'A' && /\btry\b/.test(a.className))) a = a.parentNode;
+    if (!a || a === testsEl || a.getAttribute('data-auto')) return;
+    watch(a.getAttribute('data-id'));
+  });
+  document.getElementById('reset').addEventListener('click', function () {
+    state = {};
+    save();
+    render();
+  });
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible') { state = load(); render(); }
+  });
+  window.addEventListener('pageshow', function (e) {
+    if (e.persisted) { state = load(); render(); }
+  });
+
+  render();
+
+  // The automatic test: the page reloads with ?auto=<id> and jumps by itself, with no tap
+  if (qs.auto) {
+    var at = find(qs.auto);
+    try { history.replaceState(null, '', base); } catch (e) { /* ignore */ }
+    if (at && !realBrowser) {
+      state[at.id] = 'pending';
+      save();
+      render();
+      setTimeout(function () {
+        watch(at.id);
+        location.href = TARGET[at.kind](at.id);
+      }, 900);
+    }
+  }
+})();
+</script>
+</body>
+</html>
