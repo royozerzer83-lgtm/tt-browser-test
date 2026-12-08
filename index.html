@@ -34,6 +34,7 @@ h2{font-size:16px;font-weight:700;margin:22px 0 4px}
 .res{font-size:14px;line-height:1.45;margin-top:3px}
 .try{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:84px;padding:0 16px;border:1px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);font-size:15px;font-weight:500;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .try:active{background:var(--ink);color:#fff}
+.try[data-hold]{-webkit-touch-callout:default}
 .sum{font-size:15px;line-height:1.6}
 .reset{display:block;background:none;border:0;padding:10px 0;font:inherit;font-size:14px;color:var(--mut);text-decoration:underline;cursor:pointer}
 .ua{margin:18px 0 0;font-size:12px;line-height:1.5;color:var(--mut);direction:ltr;text-align:left;word-break:break-all}
@@ -104,6 +105,8 @@ h2{font-size:16px;font-weight:700;margin:22px 0 4px}
     blank: function (id) { return base + '?' + query(id); }
   };
   var IOS = [
+    { id: 'hold', kind: 'blank', hold: true, name: 'לחיצה ארוכה, קישור רגיל', note: 'מחזיקים את האצבע על הכפתור עד שנפתח תפריט, ולוחצים בו על "פתח" (או "פתח בספארי")' },
+    { id: 'hold-safari', kind: 'safari', hold: true, name: 'לחיצה ארוכה, קישור לספארי', note: 'אותו דבר, עם קישור שמכוון לספארי' },
     { id: 'safari-tap', kind: 'safari', name: 'ספארי, בלחיצה', note: 'כמו כפתור גלוי בדף' },
     { id: 'safari-auto', kind: 'safari', auto: true, name: 'ספארי, אוטומטי', note: 'הדף נטען מחדש וקופץ לבד, בלי לחיצה' },
     { id: 'chrome-tap', kind: 'chromeios', name: 'כרום, בלחיצה', note: 'רק אם כרום מותקן באייפון' },
@@ -140,7 +143,8 @@ h2{font-size:16px;font-weight:700;margin:22px 0 4px}
     left: 'עבר: טיקטוק נתנה לצאת',
     stayed: 'לא עבר: נשארנו בטיקטוק',
     asked: 'הופיע חלון. מה היה כתוב בו?',
-    nav: 'נפתח בתוך טיקטוק עצמה'
+    nav: 'נפתח בתוך טיקטוק עצמה',
+    tap: 'זו הייתה לחיצה רגילה. מחזיקים את האצבע על הכפתור עד שנפתח תפריט.'
   };
   var SHORT = { left: 'עבר', stayed: 'לא עבר', asked: 'הופיע חלון', nav: 'נפתח בתוך טיקטוק' };
 
@@ -182,7 +186,9 @@ h2{font-size:16px;font-weight:700;margin:22px 0 4px}
     }
   } else if (where === 'tiktok') {
     top = box('', 'phone', OPEN.tiktok, device + '. זה המצב הנכון לבדיקה.');
-    sub = 'לוחצים "לבדוק" בשורה אחת. אם נפתח ספארי, חוזרים לטיקטוק ולוחצים על השורה הבאה. התוצאה נכתבת בכל שורה.';
+    sub = isIOS
+      ? 'בשתי השורות הראשונות מחזיקים את האצבע על הכפתור עד שנפתח תפריט. בשאר השורות לוחצים "לבדוק". אם נפתח ספארי, חוזרים לטיקטוק לשורה הבאה. התוצאה נכתבת בכל שורה.'
+      : 'לוחצים "לבדוק" בשורה אחת. אם נפתח כרום, חוזרים לטיקטוק ולוחצים על השורה הבאה. התוצאה נכתבת בכל שורה.';
   } else {
     top = box('', 'info', OPEN[where], device + '.');
     sub = "את הבדיקה עושים מתוך טיקטוק: שולחים את הקישור בהודעה בטיקטוק, ולוחצים עליו בתוך הצ'אט.";
@@ -202,10 +208,24 @@ h2{font-size:16px;font-weight:700;margin:22px 0 4px}
       h += '<div class="row"><i class="dot ' + (s || 'none') + '"></i>' +
         '<div class="txt"><div class="name">' + t.name + '</div><div class="note">' + t.note + '</div>' +
         '<div class="res">' + (LABEL[s] || 'עוד לא נבדק') + '</div></div>' +
-        '<a class="try" data-id="' + t.id + '"' + (t.auto ? ' data-auto="1"' : '') +
-        (t.blank ? ' target="_blank" rel="noopener"' : '') + ' href="' + esc(href) + '">לבדוק</a></div>';
+        '<a class="try" data-id="' + t.id + '"' + (t.auto ? ' data-auto="1"' : '') + (t.hold ? ' data-hold="1"' : '') +
+        (t.blank && !t.hold ? ' target="_blank" rel="noopener"' : '') + ' href="' + esc(href) + '">' +
+        (t.hold ? 'להחזיק' : 'לבדוק') + '</a></div>';
     }
     testsEl.innerHTML = h;
+    renderSummary();
+  }
+  // Repaint one row in place: during a long press the link under the finger must stay the same element
+  function paintRow(id) {
+    var a = testsEl.querySelector('a.try[data-id="' + id + '"]');
+    if (a) {
+      var s = state[id] || '';
+      a.parentNode.querySelector('.dot').className = 'dot ' + (s || 'none');
+      a.parentNode.querySelector('.res').textContent = LABEL[s] || 'עוד לא נבדק';
+    }
+    renderSummary();
+  }
+  function renderSummary() {
     var done = [];
     for (var j = 0; j < tests.length; j++) {
       var st = state[tests[j].id];
@@ -221,7 +241,8 @@ h2{font-size:16px;font-weight:700;margin:22px 0 4px}
   // Did the app let us out? Left = the page went to the background (or its timers froze).
   // Only one test is watched at a time, so a later jump never marks an earlier test.
   var current = null;
-  function watch(id) {
+  function watch(id, waitMs) {
+    waitMs = waitMs || 2500; // the long press waits longer: the menu stays open while it is read
     if (current) current.stop(true);
     var t0 = Date.now(), left = false, nav = false, blurred = false, timers = [];
     function verdict() { return left ? 'left' : nav ? 'nav' : blurred ? 'asked' : 'stayed'; }
@@ -233,12 +254,13 @@ h2{font-size:16px;font-weight:700;margin:22px 0 4px}
     }
     function onBlur() { blurred = true; }
     var me = {
+      id: id,
       stop: function (preempted) {
         document.removeEventListener('visibilitychange', onVis);
         window.removeEventListener('pagehide', onHide);
         window.removeEventListener('blur', onBlur);
         for (var i = 0; i < timers.length; i++) clearTimeout(timers[i]);
-        if (preempted && state[id] === 'pending') { state[id] = verdict(); save(); }
+        if (preempted && state[id] === 'pending') { state[id] = verdict(); save(); paintRow(id); }
         if (current === me) current = null;
       }
     };
@@ -248,23 +270,43 @@ h2{font-size:16px;font-weight:700;margin:22px 0 4px}
     document.addEventListener('visibilitychange', onVis);
     window.addEventListener('pagehide', onHide);
     window.addEventListener('blur', onBlur);
-    timers.push(setTimeout(render, 30)); // let the tap's own navigation start before the list is redrawn
+    timers.push(setTimeout(function () { paintRow(id); }, 30)); // let the tap's own navigation start first
     timers.push(setTimeout(function () {
-      if (!nav && Date.now() - t0 > 4500) left = true;
+      if (!nav && Date.now() - t0 > waitMs + 2000) left = true;
       state[id] = verdict();
       save();
-      render();
+      paintRow(id);
       if (state[id] !== 'asked') me.stop(); // only a prompt still on screen may turn into a jump later
-    }, 2500));
-    timers.push(setTimeout(function () { me.stop(); }, 12000));
+    }, waitMs));
+    timers.push(setTimeout(function () { me.stop(); }, Math.max(12000, waitMs + 8000)));
   }
 
+  function closestTry(el) {
+    while (el && el !== testsEl && !(el.tagName === 'A' && /\btry\b/.test(el.className))) el = el.parentNode;
+    return el && el !== testsEl ? el : null;
+  }
   testsEl.addEventListener('click', function (e) {
-    var a = e.target;
-    while (a && a !== testsEl && !(a.tagName === 'A' && /\btry\b/.test(a.className))) a = a.parentNode;
-    if (!a || a === testsEl || a.getAttribute('data-auto')) return;
-    watch(a.getAttribute('data-id'));
+    var a = closestTry(e.target);
+    if (!a || a.getAttribute('data-auto')) return;
+    var id = a.getAttribute('data-id');
+    if (a.getAttribute('data-hold')) {
+      if (current && current.id === id) return; // "Open" in the long-press menu may arrive as a click: let it go
+      e.preventDefault(); // a normal tap is not the long-press test
+      if (state[id] !== 'pending') { state[id] = 'tap'; save(); paintRow(id); }
+      return;
+    }
+    watch(id);
   });
+  // The long-press test starts watching once the finger has stayed down for a moment
+  var holdTimer = null;
+  testsEl.addEventListener('touchstart', function (e) {
+    var a = closestTry(e.target);
+    if (!a || !a.getAttribute('data-hold')) return;
+    clearTimeout(holdTimer);
+    holdTimer = setTimeout(function () { watch(a.getAttribute('data-id'), 10000); }, 400);
+  }, { passive: true });
+  testsEl.addEventListener('touchend', function () { clearTimeout(holdTimer); }, { passive: true });
+  testsEl.addEventListener('touchmove', function () { clearTimeout(holdTimer); }, { passive: true });
   document.getElementById('reset').addEventListener('click', function () {
     state = {};
     save();
